@@ -1,7 +1,11 @@
 .calendar-view {
   flex: 0 1 549px;
   min-width: 0;
-  align-self: flex-start;
+  /* Stretch to the height of the quest boards on the right, and let the
+     calendar fill the extra space instead of leaving a gap under it. */
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
   background-color: #cab6a2;
   border-radius: 30px;
   padding: 24px 22px;
@@ -52,6 +56,8 @@
 
 /* White rounded frame with black border around the calendar itself */
 .calendar-view-body {
+  flex: 1 1 auto;
+  min-height: 520px;   /* never squash the month grid */
   background: #fff;
   border: 3px solid #000;
   border-radius: 24px;
@@ -260,6 +266,13 @@
     max-width: none;
   }
 
+  /* Stacked layout: nothing beside the calendar to match, so give it a fixed height. */
+  .calendar-view-body {
+    flex: none;
+    height: 560px;
+    min-height: 0;
+  }
+
   .journal-board {
     padding: 16px;
   }
@@ -411,9 +424,13 @@
   text-decoration: none;
 }
 
+/* Both lists scroll inside their box once they get long, so adding quests
+   doesn't stretch the whole page. */
+#journal #dayTaskList,
 #journal #pastQuestsList {
-  max-height: 360px;   /* scrolls inside the box once the list gets long */
+  max-height: 360px;
   overflow-y: auto;
+  padding-right: 4px;   /* keeps the scrollbar off the card borders */
 }
 
 #journal #pastQuestsList > li { opacity: 0.85; }

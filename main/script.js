@@ -563,7 +563,8 @@ function showCalendar() {
             defaultTimedEventDuration: "00:30:00",
             eventDrop: handleEventDrop,
             initialView: "dayGridMonth",
-            height: "auto",
+            height: "100%",                   // fill the calendar panel, which matches the quest boards' height
+            expandRows: true,                  // stretch the month rows to use that height
             headerToolbar: {
                 left: "prev,next today",
                 center: "title",
