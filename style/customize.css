@@ -120,7 +120,7 @@
     width: 100%;
     max-width: 400px;
     aspect-ratio: 1 / 1;
-    background: #fff;
+    background: #fdf5e5;
     border: 2px solid #c4a464;
     border-radius: 8px;
     overflow: hidden;
@@ -180,4 +180,9 @@
 .stage-sheet {
     background-repeat: no-repeat;
     image-rendering: pixelated;
+}
+
+
+#questDrawerTab {
+    display: none;
 }
