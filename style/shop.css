@@ -1,0 +1,236 @@
+#shop .shop-floor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem);
+    grid-template-areas: "shelves preview";
+    align-items: start;
+    gap: 1.25rem;
+}
+
+#shop .shop-shelves {
+    grid-area: shelves;
+    min-width: 0;
+}
+
+#shop .shop-try-on {
+    grid-area: preview;
+    position: sticky;
+    top: 1rem;
+    padding: 1rem;
+    text-align: center;
+    background: #faedca;
+    border: 1px solid #9e9278;
+    border-radius: 12px;
+}
+
+#shop .shop-live-stage {
+    position: relative;
+    width: 100%;
+    max-width: 15rem;
+    margin-inline: auto;
+}
+
+#shop .shop-shelf {
+    margin-bottom: 1.25rem;
+}
+
+#shop .shop-shelf-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: #ead8b8;
+    border-bottom: 0.4rem solid #775236;
+    border-radius: 0.5rem;
+}
+
+#shop .shop-shelf-track {
+    display: flex;
+    gap: 0.75rem;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 0.25rem;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.25rem;
+    scroll-behavior: smooth;
+}
+
+#shop .shop-card {
+    flex: 0 0 min(9rem, 100%);
+    min-width: 0;
+    padding: 0.5rem;
+    scroll-snap-align: start;
+}
+
+#shop .shop-display {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 0.25rem;
+    overflow: hidden;
+    background: #f6e5bc;
+    border: 1px solid #9e9278;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+#shop .shop-display .shop-card-image {
+    display: block;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+}
+
+#shop .shop-card h4 {
+    margin: 0.5rem 0 0.25rem;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+}
+
+#shop .shop-card .shop-button {
+    margin-top: auto;
+    padding-inline: 0.5rem;
+}
+
+#shop .shop-shelf-next {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: white;
+    background: #3d5f26;
+    border: 0;
+    border-radius: 50%;
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+#shop button:focus-visible {
+    outline: 2px solid #3d5f26;
+    outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+    #shop .shop-floor {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "preview" "shelves";
+    }
+
+    #shop .shop-try-on {
+        position: static;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #shop .shop-shelf-track {
+        scroll-behavior: auto;
+    }
+}
+
+/* Keep horizontal scrolling, but hide the scrollbar below the shelf. */
+#shop .shop-shelf-track {
+    scrollbar-width: none;
+}
+
+#shop .shop-shelf-track::-webkit-scrollbar {
+    display: none;
+}
+
+/* Keep the preview and points badge together on desktop. */
+#shop .shop-preview-column {
+    grid-area: preview;
+    position: sticky;
+    top: 1rem;
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+#shop .shop-try-on {
+    grid-area: auto;
+    position: static;
+}
+
+/* Square wooden arrow with a subtle grain. */
+#shop .shop-shelf-next {
+    border: 2px solid #4d2c19;
+    border-radius: 0;
+    color: #fff3d4;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            transparent 0 5px,
+            rgb(58 29 12 / 20%) 5px 6px
+        ),
+        linear-gradient(180deg, #a16839, #6e4026);
+    box-shadow: inset 0 0 0 1px #bc8856, 0 2px 0 #4d2c19;
+    text-shadow: 0 1px 1px #392013;
+    cursor: pointer;
+}
+
+#shop .shop-shelf-next:hover {
+    filter: brightness(1.15);
+}
+
+#shop .shop-shelf-next:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 0 0 1px #bc8856;
+}
+
+/* Separate square badge with a gold quest coin. */
+#shop .shop-points-badge {
+    box-sizing: border-box;
+    justify-self: center;
+    width: min(100%, 8.5rem);
+    aspect-ratio: 1;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    text-align: center;
+    color: #573616;
+    background: #fff1c4;
+    border: 2px solid #ad772d;
+    box-shadow: inset 0 0 0 3px #f4d994, 0 2px 0 #ad772d;
+}
+
+#shop .shop-points-coin {
+    width: 2.75rem;
+    height: 2.75rem;
+}
+
+#shop .shop-points-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+#shop .shop-points-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+    #shop .shop-preview-column {
+        position: static;
+    }
+}
+
+#shop .shop-points {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    color: #51452b;
+    font-size: 0.9rem;
+}
+
+#shop .shop-points-dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: #e8ba32;
+}
