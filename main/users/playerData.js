@@ -94,6 +94,12 @@ export async function completeTask(taskId) {
     return data;
 }
 
+// Marks a finished task as not done and takes its reward back.
+export async function uncompleteTask(taskId) {
+    const { error } = await supabase.rpc("uncomplete_task", { p_task_id: taskId });
+    if (error) throw error;
+}
+
 // ---------- Shop ----------
 // The database checks price, balance and IF OWNED
 export async function buyItem(itemId) {
@@ -149,5 +155,11 @@ export async function deleteTask(taskId) {
 // Stored in the Supabase auth user's metadata (no table or SQL needed).
 export async function saveAppearance(appearance) {
     const { error } = await supabase.auth.updateUser({ data: { appearance } });
+    if (error) throw error;
+}
+
+// Remembers on the account that this player finished the tutorial.
+export async function saveTutorialDone() {
+    const { error } = await supabase.auth.updateUser({ data: { tutorial_done: true } });
     if (error) throw error;
 }

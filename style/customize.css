@@ -120,7 +120,7 @@
     width: 100%;
     max-width: 400px;
     aspect-ratio: 1 / 1;
-    background: #fff;
+    background: #fdf5e5;
     border: 2px solid #c4a464;
     border-radius: 8px;
     overflow: hidden;
@@ -170,50 +170,7 @@
 .customize-status { text-align: center; min-height: 1.5rem; margin-top: 0.75rem; }
 .customize-status.is-error { color: #a8322a; }
 
-/* ---------- Quest drawer ---------- */
-.quest-drawer-tab {
-    position: fixed;
-    left: 0;
-    top: 40%;
-    writing-mode: vertical-rl;
-    background: #6e4a2a;
-    color: #fff;
-    border: none;
-    border-radius: 0 8px 8px 0;
-    padding: 0.8rem 0.4rem;
-    cursor: pointer;
-    z-index: 20;
-}
 
-.quest-drawer {
-    position: fixed;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 320px;
-    background: #f6ecd6;
-    border-right: 3px solid #6e4a2a;
-    overflow-y: auto;
-    z-index: 30;
-}
-.quest-drawer[hidden] { display: none; }
-
-.quest-drawer-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #6e4a2a;
-    color: #fff;
-    padding: 0.6rem 1rem;
-    font-weight: 700;
-}
-.quest-drawer-header button {
-    background: none;
-    border: none;
-    color: #fff;
-    font-size: 1.5rem;
-    cursor: pointer;
-}
 
 /* ---------- Small screens ---------- */
 @media (max-width: 800px) {
@@ -223,4 +180,9 @@
 .stage-sheet {
     background-repeat: no-repeat;
     image-rendering: pixelated;
+}
+
+
+#questDrawerTab {
+    display: none;
 }

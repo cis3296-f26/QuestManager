@@ -600,6 +600,14 @@ body {
 #home #priorityBoard .priority-list {
     margin: 8px 0 0;
     list-style: none;
+    max-height: 720px;
+}
+
+/* Show three tasks per priority list, then scroll for the rest. */
+#home #priorityBoard .priority-list {
+    max-height: 720px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
 }
 
 /* Task type filter above the board. */
@@ -733,30 +741,74 @@ body {
 .priority-section[data-priority="high"] { border-left-width: 10px; }
 .priority-section[data-priority="low"]  { border-left-width: 3px; }
 
-/* ---------- Missed quests banner ---------- */
-.missed-banner {
-    margin: 0.75rem 0;
-    padding: 0.75rem 1rem;
-    border: 2px solid #d9534f;
-    border-radius: 10px;
-    background: #fdecea;
+/* ---------- Missed quests ---------- */
+/* Reuses the priority-section look. Darkest sand edge, since "darker = more
+   urgent" on this board and missed quests are the most overdue. */
+.missed-section {
+    --priority-color: #8f7a5c;
+    margin-bottom: 16px;
+    border-left-width: 10px;
 }
-.missed-banner-row {
+
+/* Header row: the toggle fills the space, the pill button sits on the right. */
+.missed-header {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 10px;
     flex-wrap: wrap;
 }
-.missed-banner-row span {
-    font-weight: bold;
-    color: #a12622;
-    margin-right: auto;
+
+.missed-header .priority-toggle {
+    flex: 1;
+    width: auto;
 }
-.missed-banner button {
+
+/* White number so it stays readable on the darker sand bubble. */
+.missed-section .priority-count {
+    color: #fff;
+}
+
+/* Same pill as the "All types" filter. */
+.missed-move-all {
+    padding: 6px 12px;
+    border: 2px solid #51452b;
+    border-radius: 999px;
+    background: #faf0e6;
+    color: #304c1e;
+    font: inherit;
+    font-size: 14px;
     cursor: pointer;
 }
-#missedList {
-    margin-top: 0.75rem;
+
+.missed-move-all:hover:not(:disabled) {
+    background: #f1e3d0;
+}
+
+.missed-move-all:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.missed-hint {
+    margin: 0;
+    text-decoration: none;   /* main.css underlines every <p> */
+    color: #403725;
+    font-size: 14px;
+}
+
+#home #missedList {
+    margin: 12px 0 0;
+    list-style: none;
+}
+
+/* "Was due Nov 20" line on each missed card, in the status badge's brown. */
+#home .task-grid > li > .missed-due {
+    margin: 10px 0 0;
+    text-decoration: none;
+    color: #713521;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
 }
 
 /* ---------- Quest form errors ---------- */
@@ -764,4 +816,143 @@ body {
     color: #c0392b;
     font-size: 0.9rem;
     margin: 0.5rem 0;
+}
+
+
+/* Each priority list scrolls inside its own section, so the page itself stays put. */
+#home #priorityBoard .priority-list {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 12px;
+    max-height: 420px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: none;
+    padding: 4px 2px 12px;
+    margin: 8px 0 0;
+    list-style: none;
+}
+
+
+#home #priorityBoard .priority-list > li {
+    flex: none;
+    width: 100%;
+    scroll-snap-align: none;
+}
+
+/* Hover highlight on the points badge and shop button. */
+#home .points-display,
+#home .shop-link {
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+}
+
+#home .points-display:hover,
+#home .shop-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+#home .shop-link:focus-visible {
+    outline: 3px solid #3d5f26;
+    outline-offset: 3px;
+}
+
+/* Pixel-art cursor for the whole app. */
+:root {
+    --pixel-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='22' viewBox='0 0 7 11' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1z M0 1h1v1h-1z M1 1h1v1h-1z M0 2h1v1h-1z M2 2h1v1h-1z M0 3h1v1h-1z M3 3h1v1h-1z M0 4h1v1h-1z M4 4h1v1h-1z M0 5h1v1h-1z M5 5h1v1h-1z M0 6h1v1h-1z M6 6h1v1h-1z M0 7h1v1h-1z M4 7h1v1h-1z M5 7h1v1h-1z M6 7h1v1h-1z M0 8h1v1h-1z M3 8h1v1h-1z M5 8h1v1h-1z M0 9h1v1h-1z M2 9h1v1h-1z M4 9h1v1h-1z M6 9h1v1h-1z M0 10h1v1h-1z M1 10h1v1h-1z M4 10h1v1h-1z M5 10h1v1h-1z' fill='%231f3412'/%3E%3Cpath d='M1 2h1v1h-1z M1 3h1v1h-1z M2 3h1v1h-1z M1 4h1v1h-1z M2 4h1v1h-1z M3 4h1v1h-1z M1 5h1v1h-1z M2 5h1v1h-1z M3 5h1v1h-1z M4 5h1v1h-1z M1 6h1v1h-1z M2 6h1v1h-1z M3 6h1v1h-1z M4 6h1v1h-1z M5 6h1v1h-1z M1 7h1v1h-1z M2 7h1v1h-1z M3 7h1v1h-1z M1 8h1v1h-1z M2 8h1v1h-1z M4 8h1v1h-1z M1 9h1v1h-1z M5 9h1v1h-1z' fill='%238fbf5a'/%3E%3C/svg%3E") ;
+}
+
+html, body {
+    cursor: var(--pixel-cursor) 0 0, auto;
+}
+
+a, button, label, [role="button"], .shop-link, .points-display, .priority-toggle {
+    cursor: var(--pixel-cursor) 0 0, pointer;
+}
+
+input[type="text"], textarea {
+    cursor: text;
+}
+
+/* Room covers the whole main panel. Points and shop button sit on top of it. */
+#home .main {
+    position: relative;
+    overflow: hidden;
+    min-height: 320px;
+}
+
+#home .home-scene {
+    position: static;
+    width: 100%;
+    max-width: none;
+    min-height: 420px;
+}
+
+#home #homeRoom {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+#home #homeAvatar {
+    position: absolute;
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(80%, 420px);
+    aspect-ratio: 1 / 1;
+    z-index: 1;
+}
+
+#home .points-display,
+#home .shop-link {
+    position: relative;
+    z-index: 2;
+}
+/* Thin, subtle scrollbar for the priority lists. */
+#home #priorityBoard .priority-list {
+    scrollbar-width: thin;
+    scrollbar-color: #cbb69f transparent;
+    padding-right: 8px;
+}
+
+#home #priorityBoard .priority-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+#home #priorityBoard .priority-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#home #priorityBoard .priority-list::-webkit-scrollbar-thumb {
+    background: #cbb69f;
+    border-radius: 999px;
+}
+/* Keep Edit and Delete labels on one line inside the priority cards. */
+#home #priorityBoard .priority-list button {
+    white-space: nowrap;
+    min-width: max-content;
+    flex-shrink: 0;
+    padding: 6px 10px;
+}
+/* Each priority column is a full-height drop zone, not just its header and cards. */
+#home #priorityBoard {
+    align-items: stretch !important;
+}
+
+#home #priorityBoard .priority-section {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+#home #priorityBoard .priority-section .priority-list {
+    flex: 1 1 auto;
 }

@@ -1,7 +1,7 @@
 import { initLogin } from "./users/login.js";
 import { getCurrentUser, refreshCurrentUser } from "./users/userSession.js";
 import { QuestObject, PRIORITIES } from "./quests/questObject.js";
-import { loadTasks, createTask, completeTask, updateTaskSchedule, updateTask, deleteTask } from "./users/playerData.js";
+import { loadTasks, createTask, completeTask, uncompleteTask, updateTaskSchedule, updateTask, deleteTask } from "./users/playerData.js";
 
 // Routing first, so the tabs work even if something below fails
 function route() {
@@ -75,6 +75,7 @@ function renderPriorityBoard() {
 function renderLists() {
     renderPriorityBoard();
     renderMissedBanner();
+    renderPastQuests();
 
     const dayTitle = document.getElementById("dayPanelTitle");
     const dayList = document.getElementById("dayTaskList");
@@ -96,7 +97,7 @@ function renderTask(task, target) {
     var checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = task.completed;
-    checkbox.disabled = !getCurrentUser() || task.rewarded;
+    checkbox.disabled = !getCurrentUser();
     checkbox.dataset.rewarded = String(task.rewarded);
 
     // Give the completion checkbox an accessible name.
@@ -124,25 +125,38 @@ function renderTask(task, target) {
 
     checkbox.onclick = async function () {
 
-        // Only the account that created this task can complete it, and only once.
+        // Only the account that created this task can check or uncheck it.
         const currentUser = getCurrentUser();
-        if (!currentUser || currentUser.id !== task.userID || task.rewarded) {
+        if (!currentUser || currentUser.id !== task.userID) {
             checkbox.checked = task.completed;
+            return;
+        }
+
+        // Unchecking a finished quest takes its coins back, so ask first.
+        const undoing = task.completed;
+        if (undoing && !confirm(`Mark "${task.title}" as not done? The coins you earned for it will be taken back.`)) {
+            checkbox.checked = true;
             return;
         }
 
         checkbox.disabled = true; // stop double-clicks
 
         try {
-            // The database marks it done and pays the reward exactly once.
-            await completeTask(task.taskID);
-            task.complete();
-            task.markRewarded();
+            if (undoing) {
+                // The database marks it not done and takes the reward back.
+                await uncompleteTask(task.taskID);
+                task.uncomplete();
+            } else {
+                // The database marks it done and pays the reward.
+                await completeTask(task.taskID);
+                task.complete();
+                task.markRewarded();
+            }
             await refreshCurrentUser(); // updates the coin counter and the shop
             renderLists();              // updates checklist, day panel and calendar
         } catch (error) {
             console.error(error);
-            checkbox.checked = false;
+            checkbox.checked = task.completed;
             checkbox.disabled = false;
             alert("Couldn't save that: " + error.message);
         }
@@ -189,6 +203,14 @@ const missedText = document.getElementById("missedText");
 const missedList = document.getElementById("missedList");
 const missedToggle = document.getElementById("missedToggle");
 const missedMoveAll = document.getElementById("missedMoveAll");
+const missedCount = document.getElementById("missedCount");
+const missedHint = document.getElementById("missedHint");
+const missedCaret = missedToggle?.querySelector(".priority-caret");
+
+// "2026-11-20" -> "Nov 20"
+function formatShortDate(dateStr) {
+    return new Date(dateStr + "T00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
 
 function getMissedTasks() {
     const user = getCurrentUser();
@@ -205,22 +227,38 @@ function renderMissedBanner() {
     missedBanner.hidden = missed.length === 0;
     if (missed.length === 0) return;
 
-    missedText.textContent = `⚠️ ${missed.length} missed quest${missed.length > 1 ? "s" : ""}`;
+    // Oldest first, so the most overdue quest is at the top.
+    missed.sort((a, b) => a.date.localeCompare(b.date));
+
+    missedText.textContent = missed.length === 1 ? "Missed Quest" : "Missed Quests";
+    missedCount.textContent = missed.length;
+    missedHint.textContent = missed.length === 1
+        ? `Unfinished from ${formatShortDate(missed[0].date)}. Finish it or move it to today.`
+        : `Unfinished since ${formatShortDate(missed[0].date)}. Finish them or move them to today.`;
+
     missedList.replaceChildren();
-    missed.forEach(t => renderTask(t, missedList));
+    missed.forEach(t => {
+        renderTask(t, missedList);
+        const due = document.createElement("p");
+        due.className = "missed-due";
+        due.textContent = `Was due ${formatShortDate(t.date)}`;
+        missedList.lastElementChild.appendChild(due);
+    });
 }
 
+// Clicking the header shows or hides the missed quests, like the priority sections.
 missedToggle?.addEventListener("click", () => {
     const show = missedList.hidden;
     missedList.hidden = !show;
-    missedToggle.textContent = show ? "Hide" : "View";
     missedToggle.setAttribute("aria-expanded", String(show));
+    missedCaret.textContent = show ? "▾" : "▸";
 });
 
 missedMoveAll?.addEventListener("click", async () => {
     const missed = getMissedTasks();
     if (missed.length === 0) return;
     missedMoveAll.disabled = true;
+    missedMoveAll.textContent = "Moving…";
     try {
         for (const task of missed) {
             const row = await updateTask(task.taskID, { task_date: todayStr() });
@@ -233,8 +271,38 @@ missedMoveAll?.addEventListener("click", async () => {
         alert("Couldn't move your missed quests: " + error.message);
     } finally {
         missedMoveAll.disabled = false;
+        missedMoveAll.textContent = "Move all to today";
     }
 });
+
+// ---------- Past quests ----------
+// Every finished quest, newest first. Shown on the Journal page.
+const pastList = document.getElementById("pastQuestsList");
+const pastEmpty = document.getElementById("pastQuestsEmpty");
+const pastCount = document.getElementById("pastQuestsCount");
+
+function renderPastQuests() {
+    if (!pastList) return;
+    const user = getCurrentUser();
+    const finished = user
+        ? allTasks
+            .filter(t => t.userID === user.id && t.completed)
+            .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+        : [];
+
+    pastCount.textContent = finished.length;
+    pastEmpty.hidden = finished.length > 0;
+    pastList.replaceChildren();
+
+    finished.forEach(t => {
+        renderTask(t, pastList);   // same card, so unchecking works here too
+        const info = document.createElement("p");
+        info.className = "quest-date";
+        const day = t.date ? formatShortDate(t.date) : "No date";
+        info.textContent = `${day} · +${t.giveReward()} coins`;
+        pastList.lastElementChild.appendChild(info);
+    });
+}
 
 // ---------- Form errors ----------
 const questFormError = document.getElementById("questFormError");
@@ -416,7 +484,7 @@ async function syncTaskSession() {
     //if (toggleDayForm) toggleDayForm.disabled = !user;
     document.querySelectorAll("#priorityBoard input[type='checkbox'], #dayTaskList input[type='checkbox']")
         .forEach((checkbox) => {
-            checkbox.disabled = !user || checkbox.dataset.rewarded === "true";
+            checkbox.disabled = !user;
         });
 
     // Same account (e.g. a balance refresh): keep the list as it is.
@@ -508,7 +576,8 @@ function showCalendar() {
             defaultTimedEventDuration: "00:30:00",
             eventDrop: handleEventDrop,
             initialView: "dayGridMonth",
-            height: "auto",
+            height: "100%",                   // fill the calendar panel, which matches the quest boards' height
+            expandRows: true,                  // stretch the month rows to use that height
             headerToolbar: {
                 left: "prev,next today",
                 center: "title",
