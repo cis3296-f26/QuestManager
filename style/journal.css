@@ -1,7 +1,11 @@
 .calendar-view {
   flex: 0 1 549px;
   min-width: 0;
-  align-self: flex-start;
+  /* Stretch to the height of the quest boards on the right, and let the
+     calendar fill the extra space instead of leaving a gap under it. */
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
   background-color: #cab6a2;
   border-radius: 30px;
   padding: 24px 22px;
@@ -52,6 +56,8 @@
 
 /* White rounded frame with black border around the calendar itself */
 .calendar-view-body {
+  flex: 1 1 auto;
+  min-height: 520px;   /* never squash the month grid */
   background: #fff;
   border: 3px solid #000;
   border-radius: 24px;
@@ -192,7 +198,7 @@
 }
 
 /* Task cards, matching the Home board */
-#journal #dayTaskList {
+#journal #dayTaskList, #journal #pastQuestsList {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -201,14 +207,14 @@
   list-style: none;
 }
 
-#journal #dayTaskList > li {
+#journal #dayTaskList > li, #journal #pastQuestsList > li {
   padding: 14px 16px;
   border: 1px solid #9e9278;
   background: #faedca;
   overflow-wrap: anywhere;
 }
 
-#journal #dayTaskList input[type="checkbox"] {
+#journal #dayTaskList input[type="checkbox"], #journal #pastQuestsList input[type="checkbox"] {
   width: 18px;
   height: 18px;
   margin-right: 8px;
@@ -260,7 +266,185 @@
     max-width: none;
   }
 
+  /* Stacked layout: nothing beside the calendar to match, so give it a fixed height. */
+  .calendar-view-body {
+    flex: none;
+    height: 560px;
+    min-height: 0;
+  }
+
   .journal-board {
     padding: 16px;
   }
+
+}
+
+:root {
+    --diff-easy: #2e7d32;
+    --diff-medium: #1565c0;
+    --diff-hard: #c62828;
+}
+
+/* New Quest modal: selected difficulty button */
+#difficultyEasy:checked + label   { background: var(--diff-easy);   border-color: var(--diff-easy);   color: #fff; }
+#difficultyMedium:checked + label { background: var(--diff-medium); border-color: var(--diff-medium); color: #fff; }
+#difficultyHard:checked + label   { background: var(--diff-hard);   border-color: var(--diff-hard);   color: #fff; }
+
+/* Quest cards (home board and journal board) */
+/* Difficulty colors on the Home board and the Journal board */
+#priorityBoard li[data-difficulty="easy"],   #dayTaskList li[data-difficulty="easy"], #pastQuestsList li[data-difficulty="easy"], #missedList li[data-difficulty="easy"] { --diff: #2e7d32; }
+#priorityBoard li[data-difficulty="medium"], #dayTaskList li[data-difficulty="medium"], #pastQuestsList li[data-difficulty="medium"], #missedList li[data-difficulty="medium"] { --diff: #1565c0; }
+#priorityBoard li[data-difficulty="hard"],   #dayTaskList li[data-difficulty="hard"], #pastQuestsList li[data-difficulty="hard"], #missedList li[data-difficulty="hard"] { --diff: #c62828; }
+
+#priorityBoard li[data-difficulty],
+#dayTaskList li[data-difficulty], #pastQuestsList li[data-difficulty], #missedList li[data-difficulty] {
+    border-left: 6px solid var(--diff) !important;
+}
+
+#priorityBoard li[data-difficulty] .quest-difficulty,
+#dayTaskList li[data-difficulty] .quest-difficulty, #pastQuestsList li[data-difficulty] .quest-difficulty, #missedList li[data-difficulty] .quest-difficulty {
+    color: var(--diff) !important;
+    font-weight: 700;
+}
+
+/* Completed quests on the calendar */
+.fc-event.completed { opacity: 0.55; }
+.fc-event.completed .fc-event-title { text-decoration: line-through; }
+
+#home.home-offscreen {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    width: 1px;
+    height: 1px;
+}
+
+/* Make calendar days look clickable */
+#calendar .fc-daygrid-day,
+#calendar .fc-timegrid-col,
+#calendar .fc-event { cursor: pointer; }
+
+#calendar .fc-daygrid-day:hover { background: rgba(59, 95, 40, 0.10); }
+
+/* Selected day */
+#calendar .fc-daygrid-day.is-selected,
+#calendar .fc-timegrid-col.is-selected {
+    box-shadow: inset 0 0 0 3px #3b5f28;
+    background: rgba(59, 95, 40, 0.12);
+}
+
+/* Day numbers: not blue links */
+#calendar .fc-daygrid-day-number {
+    color: #3b5f28;
+    text-decoration: none;
+}
+#questDueDate,
+#questDueTime,
+#questDueDate::-webkit-datetime-edit,
+#questDueTime::-webkit-datetime-edit,
+#questDueDate::-webkit-datetime-edit-fields-wrapper,
+#questDueTime::-webkit-datetime-edit-fields-wrapper,
+#questDueDate::-webkit-calendar-picker-indicator,
+#questDueTime::-webkit-calendar-picker-indicator {
+    cursor: pointer !important;
+}
+/* Edit / Delete buttons on quest cards (home board and journal board) */
+#priorityBoard .quest-actions,
+#dayTaskList .quest-actions, #pastQuestsList .quest-actions, #missedList .quest-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+#priorityBoard .quest-actions button,
+#dayTaskList .quest-actions button, #pastQuestsList .quest-actions button, #missedList .quest-actions button {
+    padding: 3px 12px;
+    border: 1px solid #b9a77f;
+    border-radius: 999px;
+    background: #fff8ee;
+    color: #403725;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#priorityBoard .quest-actions .quest-delete,
+#dayTaskList .quest-actions .quest-delete, #pastQuestsList .quest-actions .quest-delete, #missedList .quest-actions .quest-delete {
+    border-color: #c62828;
+    color: #c62828;
+}
+
+#priorityBoard .quest-actions button:hover,
+#dayTaskList .quest-actions button:hover, #pastQuestsList .quest-actions button:hover, #missedList .quest-actions button:hover {
+    filter: brightness(0.95);
+}
+
+#priorityBoard .quest-actions button:disabled,
+#dayTaskList .quest-actions button:disabled, #pastQuestsList .quest-actions button:disabled, #missedList .quest-actions button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* ---------- Past Quests (Journal) ---------- */
+/* Stack the day board and Past Quests inside the sand panel. The day board
+   keeps filling the space; Past Quests takes only what it needs. */
+#journal .journal-board {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+#journal .journal-board > .quest-board {
+  height: auto;
+  flex: 1 0 auto;
+}
+
+#journal .journal-board > .quest-board.past-quests {
+  --priority-color: #ddcdb8;   /* sand count bubble, like the priority sections */
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+/* Same heading style as "Today's Quest Board", one step smaller. */
+#journal #pastQuestsTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: #385026;
+  font-family: "Abril Fatface", Georgia, serif;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+/* main.css underlines every <p>; the Home cards turn that off, so match them here. */
+#journal #dayTaskList > li p,
+#journal #pastQuestsList > li p {
+  text-decoration: none;
+}
+
+/* Both lists scroll inside their box once they get long, so adding quests
+   doesn't stretch the whole page. */
+#journal #dayTaskList,
+#journal #pastQuestsList {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;   /* keeps the scrollbar off the card borders */
+}
+
+#journal #pastQuestsList > li { opacity: 0.85; }
+
+.past-quests-empty {
+  margin: 12px 0 0;
+  text-decoration: none;
+  color: #403725;
+  font-style: italic;
+}
+
+.quest-date {
+  margin: 6px 0 0;
+  text-decoration: none;
+  font-size: 0.85rem;
+  color: #403725;
 }
