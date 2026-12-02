@@ -28,7 +28,7 @@ const shelfObserver = new ResizeObserver((entries) => {
 function renderCard(item, user) {
     const owned = shop.owns(user, item.id);
     const canAfford = user.balance >= item.price;
-    const label = owned ? "Owned" : canAfford ? "Buy" : "Too expensive";
+    const label = owned ? "Owned" : `${item.price} points`;
 
     return `
         <article class="shop-card">
@@ -40,10 +40,10 @@ function renderCard(item, user) {
                       aria-hidden="true"></span>
             </button>
             <h4>${item.name}</h4>
-            <p>${item.price} points</p>
-            <button type="button" class="shop-button" data-item-id="${item.id}"
-                    ${owned || !canAfford ? "disabled" : ""}>
-                ${label}
+                <button type="button" class="shop-button" data-item-id="${item.id}"
+                        ${owned || !canAfford ? "disabled" : ""}>
+                    ${label}
+                </button>
             </button>
         </article>`;
 }
@@ -182,7 +182,6 @@ function renderShop() {
             <div class="shop-floor">
                 <div class="shop-preview-column">
                     <section class="shop-try-on" aria-labelledby="shopPreviewTitle">
-                        <h3 id="shopPreviewTitle">Try it on</h3>
                         <div class="avatar-stage shop-live-stage" id="shopPreviewStage"></div>
                     </section>
 
