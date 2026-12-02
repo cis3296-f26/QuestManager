@@ -50,7 +50,10 @@ function renderCard(item, user) {
 
 function renderShelf({ category, slot, label }, user) {
     const items = shop.items.filter(
-        (item) => item.category === category && item.slot === slot
+    (item) =>
+        item.category === category &&
+        item.slot === slot &&
+        !shop.owns(user, item.id)
     );
     if (!items.length) return "";
 
@@ -58,7 +61,7 @@ function renderShelf({ category, slot, label }, user) {
 
     return `
         <section class="shop-shelf" aria-labelledby="${trackId}-title">
-            <h3 id="${trackId}-title">${label}</h3>
+            <h3 id="${trackId}-title" class="visually-hidden">${label}</h3>
             <div class="shop-shelf-row">
                 <div class="shop-shelf-track" id="${trackId}">
                     ${items.map((item) => renderCard(item, user)).join("")}
@@ -172,16 +175,23 @@ function renderShop() {
 
     shopSection.innerHTML = `
         <div class="shop-layout">
-            <header class="panel-header"><h2>Shop</h2></header>
+            <header class="shop-sign-row">
+                <h2 class="shop-sign">Shop</h2>
+            </header>
 
             <div class="shop-floor">
-                <section class="shop-try-on" aria-labelledby="shopPreviewTitle">
-                    <h3 id="shopPreviewTitle">Try it on</h3>
-                    <div class="avatar-stage shop-live-stage"
-                         id="shopPreviewStage"></div>
-                    <p id="shopPreviewCaption"></p>
-            
-                </section>
+                <div class="shop-preview-column">
+                    <section class="shop-try-on" aria-labelledby="shopPreviewTitle">
+                        <h3 id="shopPreviewTitle">Try it on</h3>
+                        <div class="avatar-stage shop-live-stage" id="shopPreviewStage"></div>
+                    </section>
+
+                    <div class="shop-points">
+                        <span class="visually-hidden">Your points: </span>
+                        <span>${user.balance ?? 0}</span>
+                        <span class="shop-points-dot" aria-hidden="true"></span>
+                    </div>
+                </div>
 
                 <div class="shop-shelves">
                     ${shelfTypes.map((type) => renderShelf(type, user)).join("")}

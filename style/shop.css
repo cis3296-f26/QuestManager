@@ -152,7 +152,7 @@
 }
 
 /* Square wooden arrow with a subtle grain. */
-#shop .shop-shelf-next {
+#shop .shop-shelf-next, #shop .shop-sign {
     border: 2px solid #4d2c19;
     border-radius: 0;
     color: #fff3d4;
@@ -168,6 +168,41 @@
     cursor: pointer;
 }
 
+#shop .shop-sign-row {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+}
+
+#shop .shop-sign {
+    margin: 0;
+    padding: 0.45rem 2rem;
+    font-size: 1.6rem;
+    letter-spacing: 0.05em;
+}
+
+/* One backing for every shelf, not a separate box around each row. */
+#shop .shop-shelves {
+    background: #ead8b8;
+    border: 2px solid #775236;
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+}
+
+#shop .shop-shelf {
+    margin-bottom: 0;
+}
+
+#shop .shop-shelf-row {
+    background: none;
+    border-bottom: 0;
+    border-radius: 0;
+}
+
+#shop .shop-shelf + .shop-shelf {
+    border-top: 3px solid #775236;
+}
+
 #shop .shop-shelf-next:hover {
     filter: brightness(1.15);
 }
@@ -177,28 +212,6 @@
     box-shadow: inset 0 0 0 1px #bc8856;
 }
 
-/* Separate square badge with a gold quest coin. */
-#shop .shop-points-badge {
-    box-sizing: border-box;
-    justify-self: center;
-    width: min(100%, 8.5rem);
-    aspect-ratio: 1;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 0.25rem;
-    padding: 0.5rem;
-    text-align: center;
-    color: #573616;
-    background: #fff1c4;
-    border: 2px solid #ad772d;
-    box-shadow: inset 0 0 0 3px #f4d994, 0 2px 0 #ad772d;
-}
-
-#shop .shop-points-coin {
-    width: 2.75rem;
-    height: 2.75rem;
-}
 
 #shop .shop-points-label {
     font-size: 0.8rem;
@@ -224,13 +237,14 @@
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
-    color: #51452b;
-    font-size: 0.9rem;
+    color: #1a1610;
+    font-size: 1.3rem;
+    font-weight: 600;
 }
 
 #shop .shop-points-dot {
-    width: 0.65rem;
-    height: 0.65rem;
+    width: 1.05rem;
+    height: 1.05rem;
     border-radius: 50%;
     background: #e8ba32;
 }
