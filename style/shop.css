@@ -83,8 +83,8 @@
 }
 
 #shop .shop-card h4 {
-    margin: 0.5rem 0 0.25rem;
-    font-size: 1rem;
+    margin: 0.5rem 0 0.5rem;
+    font-size: 1.10rem;
     overflow-wrap: anywhere;
 }
 
@@ -176,7 +176,7 @@
 
 #shop .shop-sign {
     margin: 0;
-    padding: 0.45rem 2rem;
+    padding: 0.45rem 5rem;
     font-size: 1.6rem;
     letter-spacing: 0.05em;
 }
