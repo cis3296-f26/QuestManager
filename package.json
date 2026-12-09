@@ -5,6 +5,10 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "validate:levels": "node game/scripts/validate-levels.mjs"
+    "validate:levels": "node game/scripts/validate-levels.mjs",
+    "test:cloud:db": "node supabase/tests/check-cloud.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.17"
   }
 }

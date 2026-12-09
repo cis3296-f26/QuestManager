@@ -9,6 +9,8 @@
 </head>
 <body>
     <main class="game-shell">
+        <p id="cloudSaveStatus" role="status">Sign in to save adventure progress across devices. Guest progress is temporary.</p>
+        <button id="retryCloudSave" type="button" hidden>Retry cloud save</button>
         <section id="worldMapView" aria-labelledby="mapHeading">
             <header class="map-header">
                 <div>
@@ -117,11 +119,11 @@
                 <p id="leaderboardDescription"></p>
                 <aside class="leaderboard-unavailable">
                     <span aria-hidden="true">🏆</span><div><strong>Your personal records and community rankings</strong>
-                    <p>Your browser's personal records are below. The separate community board uses opt-in, unverified records; verified competitive rankings are not available.</p></div>
+                    <p>Your personal records are below. Signed-in adventure progress syncs privately across devices. The separate community board uses opt-in, unverified records.</p></div>
                 </aside>
                 <div id="leaderboardSelector" hidden><label for="leaderboardLevel">Choose a level</label><select id="leaderboardLevel"></select></div>
                 <section class="leaderboard-card" aria-label="Your personal records">
-                    <div class="leaderboard-player"><canvas id="leaderboardAvatar" width="100" height="100" role="img" aria-label="Your QuestManager character"></canvas><div><p class="game-eyebrow">My browser records</p><h3 id="leaderboardName">Adventurer</h3></div></div>
+                    <div class="leaderboard-player"><canvas id="leaderboardAvatar" width="100" height="100" role="img" aria-label="Your QuestManager character"></canvas><div><p class="game-eyebrow">My personal records</p><h3 id="leaderboardName">Adventurer</h3></div></div>
                     <p id="leaderboardScope"></p>
                     <p id="leaderboardIdentityStatus" role="status"></p>
                     <div id="leaderboardPersonal" aria-live="polite"></div>
@@ -147,7 +149,7 @@
                     <div id="communityPodium" class="community-podium"></div>
                     <div class="leaderboard-table-wrap"><table class="community-table"><caption>Top 100 unverified community records</caption><thead><tr id="communityHead"></tr></thead><tbody id="communityRows"></tbody></table></div>
                     <p id="communityMine" aria-live="polite"></p>
-                    <p>Online records appear across devices after signing in. Local gameplay unlocks and local personal records remain specific to this browser. Other players appear by username; their private avatar data is not published.</p>
+                    <p>Adventure unlocks, permanent coins and personal bests sync privately across devices when signed in and connected. Community sharing is separate and optional. Other players appear by username; their private avatar data is not published.</p>
                 </section>
                 <p class="leaderboard-footnote">Records come from your existing eligible completions. Developer-assisted runs cannot set records. Historical death counts are not attached to personal bests.</p>
             </div>

@@ -9,6 +9,7 @@ export class LevelProgressManager {
         this.store = store;
         this.totalLevels = totalLevels;
         this.definitions = new Map();
+        this.listeners = new Set();
         this.setUser(null);
     }
 
@@ -64,7 +65,19 @@ export class LevelProgressManager {
     }
 
     mergeStoredProgress() {
-        const latest = this.sanitize(this.store.load(this.userId).data);
+        this.mergeProgress(this.store.load(this.userId).data);
+    }
+
+    snapshot() { return JSON.parse(JSON.stringify(this.data)); }
+    subscribe(listener) { this.listeners.add(listener); return () => this.listeners.delete(listener); }
+    persist(notify = true) {
+        this.persistent = this.store.save(this.userId, this.data);
+        if (notify) for (const listener of this.listeners) listener();
+    }
+
+    // Cloud and browser records follow the same coin-reset and fastest-time rules.
+    mergeProgress(data) {
+        const latest = this.sanitize(data);
         for (let id = 1; id <= this.totalLevels; id++) {
             const record = latest.levels[id], current = this.data.levels[id];
             if (!record) continue;
@@ -95,7 +108,7 @@ export class LevelProgressManager {
                 ...record, coinIds: [], coinRevision: (record.coinRevision ?? 0) + 1
             };
         }
-        this.persistent = this.store.save(this.userId, this.data);
+        this.persist();
         return { persistent: this.persistent };
     }
 
@@ -113,7 +126,7 @@ export class LevelProgressManager {
         const coinRevision = this.data.levels[id]?.coinRevision;
         this.data.levels[id] = { completed: true, coinIds, ...(coinRevision ? { coinRevision } : {}),
             ...(bestTimeMs !== null ? { bestTimeMs } : {}) };
-        this.persistent = this.store.save(this.userId, this.data);
+        this.persist();
         return { ...this.getLevel(id), ...(validCompletionTime(completionTimeMs) ? {
             newPersonalBest: previousBest === null || completionTimeMs < previousBest
         } : {}) };

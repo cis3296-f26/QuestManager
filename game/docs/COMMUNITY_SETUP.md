@@ -23,7 +23,7 @@ The backend derives the owner from `auth.uid()`, checks the expected account on 
 
 **Leave board and remove online records** deletes community membership and all community records for that account, preserving local progress. Rejoining republishes the records still on this browser. A developer coin reset does not automatically erase previously uploaded online achievements. Withdraw explicitly to remove those online records.
 
-Online records and ranks can be read from other devices. The original browser-local gameplay saves/unlocks stay unchanged; this implementation does not import cloud records into gameplay or reset local saves. Current-player browser records stay in their existing separate card. Online times appear in the community table and own-community-rank summary. No second timer is introduced.
+Online records and ranks can be read from other devices. Private gameplay progress now syncs independently through [Cloud saves](CLOUD_SAVES.md); leaderboard participation is not required. Community records are never imported into gameplay. Current-player personal records stay in their existing separate card. Online times appear in the community table and own-community-rank summary. No second timer is introduced.
 
 Other users see existing safe usernames and aggregate statistics only. Emails, auth IDs, inventory, tokens and private cosmetics are not returned by the ranking API. Existing username changes affect the board. Other players do not receive avatar data; their podium cards use names and achievements. The current user's existing private avatar remains in their local personal card.
 
