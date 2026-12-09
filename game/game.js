@@ -31,6 +31,7 @@ import { movement } from "./engine/Movement.js";
 import { stepLevel } from "./engine/stepLevel.js";
 import { CoinManager } from "./levels/CoinManager.js";
 import { LocalProgressStore } from "./progress/LocalProgressStore.js";
+import { CloudProgressSync, cloudSaveMessage } from "./progress/CloudProgressSync.js";
 import { LevelProgressManager } from "./progress/LevelProgressManager.js";
 import { connectGameSession } from "./progress/GameSession.js";
 import { renderCoinProgress, drawCoinHUD } from "./ui/CoinProgress.js";
@@ -84,6 +85,17 @@ let sessionReady = false;
 let attemptRevision = 0;
 let testingLevel = false;
 let developer = null;
+const cloudSync = new CloudProgressSync({ progress, onChange: (state) => {
+    document.getElementById("cloudSaveStatus").textContent = cloudSaveMessage(cloudSync, progress.persistent);
+    document.getElementById("retryCloudSave").hidden = cloudSync.state !== "offline";
+    if (state === "synced") {
+        worldMap?.refresh();
+        if (leaderboard) void leaderboard.refresh();
+    }
+} });
+document.getElementById("retryCloudSave").addEventListener("click", () => { void cloudSync.sync(); });
+window.addEventListener("online", () => { void cloudSync.sync(); });
+window.addEventListener("focus", () => { void cloudSync.sync(); });
 const settings = new GameSettings(new SettingsPersistence(storage));
 const audio = new AudioManager(settings);
 const audioEvents = new GameAudioEvents(audio);
@@ -148,6 +160,7 @@ function changeAccount(userId) {
     developer?.panel.sync();
     settings.setUser(userId);
     progress.setUser(userId);
+    cloudSync.setUser(userId);
     communityStore.setUser(userId);
     communityView.accountChanged();
     setTimeout(() => { void communityStore.prime(); }, 0);

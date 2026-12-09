@@ -66,7 +66,7 @@ export class Leaderboard {
         this.el("leaderboardDescription").textContent = copy[tab][1];
         this.el("leaderboardScope").textContent = !data.signedIn
             ? "Sign in to access your saved adventure records. Guest records are temporary and stay in this session."
-            : data.persistent ? "Your records on this browser · Not synced across devices."
+            : data.persistent ? "Your personal records · See cloud save status above for sync availability."
                 : "Session records only · Browser storage is unavailable. These records may disappear when you leave.";
         this.el("leaderboardIdentityStatus").textContent = this.identityStatus;
         this.el("leaderboardName").textContent = this.identity.name;

@@ -1,4 +1,4 @@
-// The only browser persistence adapter. Replace this adapter for Supabase later.
+// Browser persistence remains an offline fallback alongside private cloud saves.
 // Achievements have their own namespace and never touch the shop balance.
 export class LocalProgressStore {
     constructor(storage) { this.storage = storage; }

@@ -118,8 +118,8 @@ Land on stompable enemies from above while descending to defeat them and bounce.
 
 - **Quests, balances and purchases:** use the existing Supabase backend.
 - **Character appearance:** stored in the signed-in user's existing account metadata. Equipped items use the existing inventory/loadout system, with a local fallback where supported.
-- **Adventure achievements and personal-best times:** stored locally in the browser, scoped to the signed-in account. They are not currently synchronized to Supabase or other browsers/devices.
-- **Guest play or unavailable browser storage:** adventure progress is session-only.
+- **Adventure achievements and personal-best times:** sync privately to Supabase for signed-in accounts, with browser storage as an offline fallback. Existing browser records merge on sign-in; open the game on your original browser first to upload them. See [Cloud saves](game/docs/CLOUD_SAVES.md).
+- **Guest play:** adventure progress is session-only. Signed-in players can use cloud saves even if browser storage is unavailable; failed syncs show a retry message.
 
 New adventure coins save only when you successfully reach the finish flag. Dying, restarting or leaving discards newly collected coins from that attempt. Previously saved coins remain credited and appear faded on replay. You can earn the three coins over multiple successful runs without duplicate rewards.
 
@@ -178,7 +178,7 @@ The original soundtrack can also be previewed locally at **http://127.0.0.1:8000
 | `game/engine/`, `game/entities/` | Reusable movement, collision, hazards, players, enemies and platforms |
 | `game/levels/` | Level configurations, mechanisms, collectibles and route validation |
 | `game/rendering/` | Character, environment and gameplay rendering |
-| `game/progress/` | Account-scoped local adventure achievements and session handling |
+| `game/progress/` | Private cloud saves, browser fallback, adventure achievements and session handling |
 | `game/audio/`, `game/settings/`, `game/ui/` | Music, sound, preferences, menus and map |
 | `game/dev/`, `game/scripts/` | Local developer tools, preview utilities and server |
 | `game/tests/` | Automated gameplay/integration tests and recorded route fixtures |
